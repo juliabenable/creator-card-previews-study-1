@@ -1,0 +1,501 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showing the work — how 17 platforms preview a creator's content</title>
+<style>
+  :root{
+    --paper:#F7F5F1; --card:#FFFFFF; --ink:#1C1A17; --muted:#6E6A62;
+    --hairline:#E3DFD7; --frame:#D8D4CB;
+    --mirror:#3D6BD8; --mirror-soft:#EAF0FB; --mirror-ink:#2C51AC;
+    --folio:#7A4FD4; --folio-soft:#F1EBFB; --folio-ink:#5E3AAC;
+    --proof:#237A46; --proof-soft:#E7F3EB; --proof-ink:#1C6139;
+    --pitch:#C98A0B; --pitch-soft:#FBF3DD; --pitch-ink:#8F6407;
+    --steal:#237A46; --steal-soft:#E7F3EB;
+    --avoid:#B3372E; --avoid-soft:#F9ECEA;
+    --code:#F0EDE6;
+    --disp:"Avenir Next","Futura","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#151318; --card:#1E1C22; --ink:#EBE8E2; --muted:#9B968C;
+      --hairline:#2E2B33; --frame:#38343E;
+      --mirror:#7C9DEE; --mirror-soft:#20293F66; --mirror-ink:#9DB6F4;
+      --folio:#A98BEA; --folio-soft:#2C224266; --folio-ink:#BDA5F1;
+      --proof:#5FBD84; --proof-soft:#173A2466; --proof-ink:#7FCB9C;
+      --pitch:#E8B03C; --pitch-soft:#3A300F66; --pitch-ink:#EFC46A;
+      --steal:#5FBD84; --steal-soft:#173A2466;
+      --avoid:#E0796F; --avoid-soft:#47201C66;
+      --code:#26232B;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
+       font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px 96px}
+  a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent);text-underline-offset:2px}
+  a:hover{text-decoration-color:var(--ink)}
+
+  header{padding:64px 0 12px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,44px);line-height:1.08;
+     letter-spacing:-.015em;margin:.35em 0 .3em;text-wrap:balance}
+  .dek{font-size:18px;line-height:1.55;color:var(--muted);max-width:62ch;margin:0 0 20px}
+  .dek strong{color:var(--ink);font-weight:600}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:12px;color:var(--muted);
+        border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);padding:10px 0;margin:18px 0 8px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+  nav.toc a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--muted);
+            border:1px solid var(--hairline);border-radius:999px;padding:5px 12px;background:var(--card)}
+  nav.toc a:hover{color:var(--ink);border-color:var(--frame)}
+
+  section{margin-top:76px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:8px}
+  .sec-num{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,29px);letter-spacing:-.01em;margin:0;text-wrap:balance}
+  h3{font-family:var(--disp);font-weight:600;font-size:19px;margin:2.4em 0 .5em;letter-spacing:-.005em}
+  h3 .tick{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--muted);margin-right:8px}
+  p{max-width:70ch}
+  ul{padding-left:1.2em;max-width:72ch}
+  li{margin:.4em 0}
+  li::marker{color:var(--muted)}
+  .quote{border-left:3px solid var(--frame);margin:1.2em 0;padding:.2em 0 .2em 16px;color:var(--muted);font-size:15px;max-width:66ch}
+  .quote b{color:var(--ink)}
+  .quote .src{display:block;font-family:var(--mono);font-size:11px;margin-top:6px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:20px}
+  .tcard{background:var(--card);border:1px solid var(--hairline);border-radius:12px;padding:16px 18px}
+  .tcard .tag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+              border-radius:4px;padding:3px 7px;margin-bottom:10px}
+  .tag.steal{background:var(--steal-soft);color:var(--steal)}
+  .tag.avoid{background:var(--avoid-soft);color:var(--avoid)}
+  .tag.edge{background:var(--code);color:var(--muted)}
+  .tcard b{display:block;font-family:var(--disp);font-weight:600;font-size:15.5px;margin-bottom:4px;line-height:1.35}
+  .tcard p{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0}
+  .tcard .who{font-family:var(--mono);font-size:11px;margin-top:10px;color:var(--muted)}
+
+  .models{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  @media(max-width:760px){.models{grid-template-columns:1fr}}
+  .model{border-radius:12px;padding:18px 20px;border:1px solid var(--hairline);background:var(--card)}
+  .model.mirror{border-top:3px solid var(--mirror)}
+  .model.folio{border-top:3px solid var(--folio)}
+  .model.proof{border-top:3px solid var(--proof)}
+  .model.pitch{border-top:3px solid var(--pitch)}
+  .model .name{font-family:var(--disp);font-weight:700;font-size:18px;margin-bottom:2px}
+  .model .one{font-size:13px;font-family:var(--mono);color:var(--muted);margin-bottom:10px}
+  .model p{font-size:14px;color:var(--muted);margin:.4em 0}
+  .model p b{color:var(--ink);font-weight:600}
+  .model .roster{font-family:var(--mono);font-size:11.5px;margin-top:10px}
+  .model.mirror .roster{color:var(--mirror-ink)}
+  .model.folio .roster{color:var(--folio-ink)}
+  .model.proof .roster{color:var(--proof-ink)}
+  .model.pitch .roster{color:var(--pitch-ink)}
+
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+        border-radius:4px;padding:2px 7px;vertical-align:2px;margin-left:8px}
+  .pill.mirror{background:var(--mirror-soft);color:var(--mirror-ink)}
+  .pill.folio{background:var(--folio-soft);color:var(--folio-ink)}
+  .pill.proof{background:var(--proof-soft);color:var(--proof-ink)}
+  .pill.pitch{background:var(--pitch-soft);color:var(--pitch-ink)}
+  .pill.none{background:var(--code);color:var(--muted)}
+
+  figure{margin:26px 0 34px}
+  .shot{background:#fff;border:1px solid var(--frame);border-radius:10px;overflow:hidden;
+        box-shadow:0 1px 3px rgba(20,18,14,.06)}
+  .shot img{display:block;width:100%;height:auto}
+  figcaption{font-size:13.5px;line-height:1.55;color:var(--muted);padding:10px 4px 0;max-width:80ch}
+  figcaption b{color:var(--ink);font-weight:600}
+  figcaption .src{display:block;font-family:var(--mono);font-size:11px;margin-top:4px;color:var(--muted)}
+  .fig-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.fig-row{grid-template-columns:1fr}}
+  .fig-row figure{margin:12px 0 20px}
+
+  .matrix-wrap{overflow-x:auto;margin:22px 0 8px;border:1px solid var(--hairline);border-radius:10px;background:var(--card)}
+  table.matrix{border-collapse:collapse;width:100%;min-width:980px;font-size:13px;line-height:1.45}
+  .matrix th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+             text-align:left;padding:10px 12px;border-bottom:2px solid var(--ink);background:var(--card);position:sticky;top:0}
+  .matrix td{padding:9px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+  .matrix tr:last-child td{border-bottom:none}
+  .matrix td:first-child{font-weight:600;white-space:nowrap}
+  .matrix .school{font-family:var(--mono);font-size:10px;display:block;margin-top:2px}
+  .matrix .yes{color:var(--proof)} .matrix .no{color:var(--avoid)}
+  .footnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);max-width:80ch}
+
+  .rules{counter-reset:rule;margin-top:8px}
+  .rule{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+  .rule:last-child{border-bottom:none}
+  .rule::before{counter-increment:rule;content:counter(rule,decimal-leading-zero);
+                font-family:var(--mono);font-size:13px;color:var(--muted);flex:0 0 28px;padding-top:2px}
+  .rule b{display:block;font-family:var(--disp);font-weight:600;font-size:16px;margin-bottom:3px}
+  .rule p{font-size:14px;color:var(--muted);margin:0;max-width:70ch}
+  .rule p b{display:inline;font-family:var(--body);font-weight:600;font-size:14px;color:var(--ink)}
+
+  .caveat{background:var(--code);border-radius:10px;padding:16px 18px;font-size:13.5px;color:var(--muted);max-width:none;margin-top:18px}
+  .caveat b{color:var(--ink)}
+  .caveat ul{margin:.4em 0 0;padding-left:1.2em}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Competitive teardown · creator preview UX · real product UI</div>
+  <h1>Showing the work: how 17 platforms preview a creator's content</h1>
+  <p class="dek">Before a brand says yes to a creator, every platform has to answer the same four questions: <strong>do you show their posts on the card, can you play the videos full-size, who decides which posts appear, and what else sits on the card?</strong> This is the field, shot by shot.</p>
+  <div class="meta">
+    <span>17 platforms</span><span>30 UI shots embedded (38-shot corpus)</span><span>Aug 11, 2026</span><span>method: live Playwright browsing + help-center &amp; official-doc evidence, every claim sourced</span>
+  </div>
+  <nav class="toc">
+    <a href="#tldr">TL;DR</a><a href="#schools">The four schools</a><a href="#marketplaces">UGC marketplaces</a><a href="#natives">Native marketplaces</a><a href="#discovery">Discovery tools</a><a href="#video">The video question</a><a href="#selection">Selection engines</a><a href="#matrix">Matrix</a><a href="#rules">Rules of the field</a><a href="#benable">For Benable</a><a href="#caveats">Provenance</a>
+  </nav>
+</header>
+
+<!-- ============================================================ -->
+<section id="tldr">
+  <div class="sec-head"><span class="sec-num">§1</span><h2>TL;DR — six things worth stealing (and two to avoid)</h2></div>
+  <div class="cards">
+    <div class="tcard"><span class="tag steal">Steal</span><b>The thumbnail strip in the row</b>
+      <p>Trend/soona puts 4 playable video thumbnails inside each applicant row, next to approve/reject. Social Cat puts 4 + a "+172" overflow chip on every card. Upfluence puts 3 in every search row. The list level is where the content decision happens.</p>
+      <div class="who">TREND · SOCIAL CAT · UPFLUENCE · META</div></div>
+    <div class="tcard"><span class="tag steal">Steal</span><b>Platform-picked proof, not creator-picked polish</b>
+      <p>Billo shows the 3 <i>most recent approved</i> videos the creator delivered for other brands — chosen by recency of real deliverables, so it can't be gamed by a stale showreel.</p>
+      <div class="who">BILLO · SOCIAL CAT (past collabs)</div></div>
+    <div class="tcard"><span class="tag steal">Steal</span><b>Tap-to-play in place, sound on</b>
+      <p>Collabstr and Billo both play the video inside the tile you clicked — no lightbox, no navigation, sound on. The grid stays put; you sample four creators in twenty seconds.</p>
+      <div class="who">COLLABSTR · BILLO (tested live)</div></div>
+    <div class="tcard"><span class="tag steal">Steal</span><b>The sponsored/organic toggle</b>
+      <p>TikTok, Meta, YouTube and Modash all treat "how does their <i>paid</i> content perform" as a separate question from organic — a toggle, not a footnote. Brands are buying the #ad, not the feed.</p>
+      <div class="who">TIKTOK · MODASH · YOUTUBE · META</div></div>
+    <div class="tcard"><span class="tag steal">Steal</span><b>Reason strings on recommendations</b>
+      <p>Meta's recommendation cards say <i>why</i>: "partnered with 5 brands similar to yours," "tagged your brand 7 times," "high engagement vs similar creators." One line converts a stranger into a plausible match.</p>
+      <div class="who">META · TIKTOK (percentile chips)</div></div>
+    <div class="tcard"><span class="tag steal">Steal</span><b>Reliability chips, not follower counts</b>
+      <p>Billo's card leads with videos-created / avg rating / on-time %. JoinBrands shows level + stars + jobs completed. The trust math is "will they deliver," not "how big are they."</p>
+      <div class="who">BILLO · JOINBRANDS · SOCIAL CAT</div></div>
+    <div class="tcard"><span class="tag avoid">Avoid</span><b>Metrics-first, content-buried</b>
+      <p>#paid makes you scroll past ~20 metric rows and a rate card before the creator's actual feed appears at the very bottom. HypeAuditor never shows a post at all — charts only. Both make "can they make good content?" the hardest question to answer.</p>
+      <div class="who">#PAID · HYPEAUDITOR</div></div>
+    <div class="tcard"><span class="tag avoid">Avoid</span><b>The click-out treadmill</b>
+      <p>All four discovery tools (Modash, Upfluence, Aspire, HypeAuditor) bounce you to instagram.com/tiktok.com to actually watch anything. Every click-out is a context switch the brand pays for, times fifty applicants.</p>
+      <div class="who">ALL 4 DISCOVERY TOOLS</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="schools">
+  <div class="sec-head"><span class="sec-num">§2</span><h2>The four schools of preview</h2></div>
+  <p>Every platform's answer to "which content do we show?" falls into one of four schools — and the school it picks says what business it's really in.</p>
+  <div class="models">
+    <div class="model mirror"><div class="name">The feed mirror</div><div class="one">auto-pulled recent posts · zero creator effort</div>
+      <p><b>The platform syncs the creator's live feed</b> and shows the most recent N posts. Honest and always fresh — but unfiltered: the brand sees whatever the creator happened to post this week.</p>
+      <div class="roster">SOCIAL CAT · META/IG · TIKTOK · ASPIRE · #PAID (feeds module)</div></div>
+    <div class="model folio"><div class="name">The curated portfolio</div><div class="one">creator-picked showcase · pitch-quality</div>
+      <p><b>The creator uploads their best work</b> — portfolio grids, intro/pitch videos, categorized samples. Beautiful but gameable: you're seeing their four best videos ever, not their typical Tuesday.</p>
+      <div class="roster">COLLABSTR · JOINBRANDS · INSENSE · INFLUEE · TWIRL · YOUTUBE MEDIA KIT</div></div>
+    <div class="model proof"><div class="name">The proof-of-work ledger</div><div class="one">platform-picked past deliverables · ungameable</div>
+      <p><b>The platform shows what the creator actually delivered</b> for other brands on-platform — picked by recency or approval status, not by the creator. The only school where the preview is also a track record.</p>
+      <div class="roster">BILLO (3 most recent approved) · SOCIAL CAT (past collabs) · META (past ads content) · TIKTOK (sponsored toggle)</div></div>
+    <div class="model pitch"><div class="name">The pitch (and the no-UI pole)</div><div class="one">words &amp; trust instead of thumbnails</div>
+      <p><b>Some platforms sell the match, not the browse.</b> #paid and Twirl lead with a written pitch per campaign; minisocial has no browsing at all — a human presents a roster and the brand approves it.</p>
+      <div class="roster">#PAID · TWIRL · MINISOCIAL (fully managed)</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="marketplaces">
+  <div class="sec-head"><span class="sec-num">§3</span><h2>UGC &amp; micro-influencer marketplaces</h2></div>
+
+  <h3><span class="tick">3.1</span>Social Cat <span class="pill mirror">feed mirror</span><span class="pill proof">proof</span></h3>
+  <p>The card carries a strip of 4 recent post thumbnails pulled from the creator's live IG/TikTok feed, with a "+N" chip for the rest — content evidence without leaving the list. The full profile adds engagement metrics, portfolio of past Social Cat collabs, and reviews from other brands. Deep-dive = click out to the live profile.</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="ui-shots/socialcat-hero-cards.png" alt="Social Cat creator cards"></div>
+      <figcaption><b>Four cards, four thumbnail strips.</b> Checkbox for batch actions, avatar, age chip, niche badge, linked @handle, tag chips, imported bio, 4 recent-post thumbnails + "+131/+172" overflow, following count, location.
+      <span class="src">live capture · thesocialcat.com/influencer-marketplace · Aug 11 2026</span></figcaption></figure>
+    <figure><div class="shot"><img src="ui-shots/socialcat-card-zoom.png" alt="Social Cat card zoomed"></div>
+      <figcaption><b>The card anatomy, zoomed.</b> The thumbnail strip is the card's centerpiece — everything else is chips. Note the link-out icon beside the handle: full feed = the live platform.
+      <span class="src">live capture · thesocialcat.com marketing asset (mirrors app cards)</span></figcaption></figure>
+  </div>
+  <figure><div class="shot"><img src="ui-shots/socialcat-find-creators.png" alt="Social Cat Find Creators search"></div>
+    <figcaption><b>The outbound side: "Find Creators."</b> Filter by followers, ER, audience demographics; result rows show name, handle, followers, ER%, niche tags, location with Save/Invite. Notably: <b>no thumbnails in these search rows</b> — the content strip lives on the applicant/marketplace cards.
+    <span class="src">live capture · thesocialcat.com/influencer-search · Aug 11 2026</span></figcaption></figure>
+
+  <h3><span class="tick">3.2</span>Billo <span class="pill proof">proof</span><span class="pill folio">portfolio</span></h3>
+  <p>The strongest single card in the study. Billo's real approve-creators screen leads with one big 9:16 video (the creator's mandatory pitch — spec: vertical, ≤30s, 1080×1920) and a trust triplet: videos created, average rating, on-time %. Behind it:</p>
+  <div class="quote">"You have access to your creator's <b>video pitch</b> as well as the <b>3 most recent approved videos</b> that they worked on for other brands."
+    <span class="src">help.billo.app · "Reviewing creator applications"</span></div>
+  <p>Recency of <i>approved deliverables</i> — the platform picks the proof, the creator can't curate it. Clicking the tile plays the video in place, sound on (tested live on their public gallery).</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/billo-application-review.png" alt="Billo application review"></div>
+      <figcaption><b>The real review screen.</b> Pipeline tabs (Awaiting your approval / Approved / Pending invitations / Rejected), tier filter, then cards: name + Premium badge, country, ▶ 19 videos · ★ 4.6 · ✓ 95% on-time, a 14-day accept countdown, one full-bleed pitch video, "Select creator."
+      <span class="src">help.billo.app article 4775361 · in-app screenshot</span></figcaption></figure>
+    <figure><div class="shot"><img src="ui-shots/billo-talent-carousel.jpg" alt="Billo talent carousel"></div>
+      <figcaption><b>The video IS the card.</b> Billo's public browse: full-bleed 9:16 sample videos by niche tab; the creator chip (name, 5★, country) floats on the video. Click → plays in place with sound.
+      <span class="src">live capture · billo.app · Aug 11 2026</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.3</span>JoinBrands <span class="pill folio">portfolio</span></h3>
+  <p>Card = big headshot + "▶ Pitch video" pill + level badge + ★ rating + jobs completed. The applicants dashboard runs a full pipeline (Applicants 163 / Invited / Counteroffers / Accepted) with an <b>AI match toggle</b>. The portfolio is entirely creator-curated — headshot, hashtags, pitch text, pitch video, uploads by format, even an FAQ section. Clicking a pitch opens a full-screen vertical lightbox, autoplaying (tested live).</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/joinbrands-applicants-dashboard.png" alt="JoinBrands applicants dashboard"></div>
+      <figcaption><b>163 applicants, one screen.</b> Real in-app triage: pipeline chips, AI-match and favorites toggles, cards with Pitch-video pills, Level badges, ★ + review counts, "New" and "On time" badges.
+      <span class="src">help.joinbrands.com article 14494347 · in-app screenshot</span></figcaption></figure>
+    <figure><div class="shot"><img src="ui-shots/joinbrands-pitch-lightbox.jpg" alt="JoinBrands pitch video lightbox"></div>
+      <figcaption><b>The pitch lightbox.</b> Full-screen dark overlay, vertical 9:16 video, autoplays on open. The pitch is the creator introducing themselves to camera — a hiring artifact, not feed content.
+      <span class="src">live capture · joinbrands.com · Aug 11 2026</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.4</span>Collabstr <span class="pill folio">portfolio</span></h3>
+  <p>Airbnb-style listing cards: one hero image, platform chip with follower count, ★ rating, package title, price, location. The profile is where content lives: a Portfolio grid of 9:16 tiles (creator-uploaded, re-hosted on Collabstr's CDN) that <b>play in place on click, sound on, no controls</b> — plus packages, reviews, and audience analytics that are <b>blurred until you create a free account</b>. Content is free; audience data is the signup hook.</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="ui-shots/collabstr-browse-grid.png" alt="Collabstr browse grid"></div>
+      <figcaption><b>Browse = storefront.</b> "52,755 creators found." Top Creator / Responds Fast badges, UGC or follower-count chips, ★ 5.0, price from $100. One cover image per card — the strip pattern skipped in favor of price-forward listings.
+      <span class="src">live capture · collabstr.com/influencers · Aug 11 2026</span></figcaption></figure>
+    <figure><div class="shot"><img src="ui-shots/collabstr-portfolio.jpg" alt="Collabstr portfolio grid"></div>
+      <figcaption><b>Portfolio tiles with ▶ glyphs.</b> First frame as thumbnail (via a #t=0.1 media-fragment trick), click plays in the tile at 180×300. Buy card stays pinned right.
+      <span class="src">live capture · collabstr.com/adimalnick · Aug 11 2026</span></figcaption></figure>
+  </div>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="ui-shots/collabstr-profile-hero.png" alt="Collabstr profile hero"></div>
+      <figcaption><b>Profile top.</b> 3-up photo hero ("Show All Photos"), ★ 5.0 · 6 Reviews, location — and follower-count chips <b>blurred for logged-out visitors</b>.
+      <span class="src">live capture · collabstr.com/adimalnick</span></figcaption></figure>
+    <figure><div class="shot"><img src="ui-shots/collabstr-analytics-gate.jpg" alt="Collabstr analytics gate"></div>
+      <figcaption><b>The analytics gate.</b> Audience location/age/gender charts blurred behind "Create a free account to unlock analytics for 1.1m+ creators." Content converts visitors; data converts accounts.
+      <span class="src">live capture · collabstr.com/adimalnick</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.5</span>Insense <span class="pill folio">portfolio</span></h3>
+  <p>The marketplace card is a 3×3 mosaic of the creator's content with an average price ("~$193 Avr. price") and quick actions (View profile / save to list / add to invitation list). The profile portfolio is creator-uploaded but <b>typed</b> — categorized by video type (testimonial, unboxing, product demo) and vertical — and Insense is the only UGC platform that documents inline playback:</p>
+  <div class="quote">"You can use the arrows to browse through the videos and the <b>'Play' button to watch the videos directly in the campaigns dashboard</b>."
+    <span class="src">help.insense.pro · article 4327 (also: ask for a short audition video via chat)</span></div>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/insense-marketplace-card.jpg" alt="Insense marketplace card"></div>
+      <figcaption><b>The mosaic card.</b> Nine content tiles, one price, three actions. Judged unit = the grid + average price, before any profile click.
+      <span class="src">help.insense.pro article 4222 · annotated help-center capture</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/insense-profile-metrics.gif" alt="Insense profile metrics"></div>
+      <figcaption><b>Auto-computed stats behind the card.</b> Followers, avg likes/views → ER and cost-per-engagement calculated by the platform, not self-reported.
+      <span class="src">help.insense.pro article 4327 · help-center capture</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.6</span>Trend / soona <span class="pill proof">proof</span><span class="pill mirror">strip-in-row</span></h3>
+  <p>The closest analogue to a Benable roster row in the whole study. Trend's applications tab is a table: each applicant row = heart, avatar + name + location, a "worked together before" badge, credit cost, age, applied date, then a <b>"Content style" strip of four video thumbnails with ▶ buttons, and approve / reject buttons at the end of the row</b>. Applications auto-reject after 45 days. The network is hand-picked upstream ("only accept about 35% of applications").</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/soona-applications-tab.png" alt="Trend soona applications tab"></div>
+      <figcaption><b>Row-level everything.</b> 57 applications; each row carries identity, price, history badge, four playable content thumbnails, and the decision — no profile click required for a first pass.
+      <span class="src">support.soona.co/campaign-management · in-app screenshot</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/soona-approvals-tab.png" alt="soona approvals tab"></div>
+      <figcaption><b>Same chrome, later moment.</b> The Approvals tab reviews delivered content (1/1 Product in Action, 1/1 Testimonial) — creator vetting and content approval live in sibling tabs of one campaign object.
+      <span class="src">support.soona.co/campaign-management · in-app screenshot</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.7</span>Twirl <span class="pill pitch">pitch</span></h3>
+  <p>Applications are pitch-led rows: avatar + Top Creator badge, name, location, and a "Why choose me ·" text snippet with a Select creator button — plus "Select up to 3 creators" guidance and an Awaiting-confirmation state. Content evidence ("real examples, past performance, and content strengths") lives on the creator card behind the row; creators can attach an example video per application.</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/twirl-applications-list.png" alt="Twirl applications list"></div>
+      <figcaption><b>Pitch-led rows.</b> The judged unit at list level is a sentence, not a thumbnail — closer to hiring than to shopping.
+      <span class="src">usetwirl.com/ugc-platform · product marketing render</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/twirl-creator-card.png" alt="Twirl creator card"></div>
+      <figcaption><b>The card behind the row.</b> Photo-led, Top Creator badge, demographic chips (Female · 23–55), niche chips with +N overflow, one CTA.
+      <span class="src">usetwirl.com/ugc-platform · product marketing render</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.8</span>Influee <span class="pill folio">portfolio</span></h3>
+  <p>Applicants arrive pre-filtered ("only those aligned with your niche will appear"); the judged unit is <b>portfolio + price proposal</b> — a portfolio mosaic card with "2 Videos · 85€" and Approve/Decline right on it. Creators build the samples themselves; brands can counter the proposal before finalizing.</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/influee-applications.png" alt="Influee application card"></div>
+      <figcaption><b>Portfolio + price + verdict, one card.</b> The Approve/Decline pair sits directly under the work and the number.
+      <span class="src">influee.co/features/ugc-management · product marketing render</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/influee-portfolio-review.png" alt="Influee portfolio"></div>
+      <figcaption><b>Creator-curated grid.</b> TikTok-watermarked verticals mixed with product close-ups — the creator's own selection of their range.
+      <span class="src">influee.co/features/ugc-marketplace · product marketing render</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">3.9</span>#paid (handraise) <span class="pill pitch">pitch</span><span class="pill mirror">feeds, buried</span></h3>
+  <p>Creators "raise a hand" into a campaign with a written pitch and creative concept; #paid's team vets before the brand sees anyone. The review screen is three columns: handraise list (left), creator detail (middle), and a Creator Cart (right) that tallies deliverables and <i>projects the audience you'd reach</i>. The middle column is metrics-first — per-platform stat stacks, the pitch message, a rate card with steppers, audience insights — and only at the very bottom, a <b>"Feeds" module with Instagram/TikTok tabs showing a 3×2 grid of actual posts</b>.</p>
+  <figure><div class="shot"><img src="web-shots/hashtagpaid-audience-panel.png" alt="#paid handraise review"></div>
+    <figcaption><b>The full middle column + cart.</b> Followers → ER → cost-per-engagement → median views → pitch → rate card → audience insights → and finally, the feed grid. Content is the last thing you reach on a long scroll — the inverse of Billo.
+    <span class="src">influencermarketinghub.com/paid review · 2020-era product screenshot (era-labeled)</span></figcaption></figure>
+
+  <h3><span class="tick">3.10</span>minisocial — the no-UI pole <span class="pill none">managed</span></h3>
+  <p>There is no browse, no applicant queue, no card. minisocial's team narrows their creator database per brief, invites creators, and "present[s] them for review and approval." The brand's whole review moment is approving a human-assembled roster. No creator-review UI exists to screenshot — which is itself the finding: <b>at the full-service end of the market, the preview problem is solved with trust in the matchmaker, not with thumbnails</b>.</p>
+  <div class="quote">"Let us find your super fans. Based on your direction, we'll invite relevant micro influencer creators to check out the brief."
+    <span class="src">minisocial.com · homepage + FAQ</span></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="natives">
+  <div class="sec-head"><span class="sec-num">§4</span><h2>Native marketplaces — TikTok, Instagram, YouTube</h2></div>
+  <p>The platforms that own the content answer the preview question with first-party data: recency windows, sponsored/organic splits, and benchmarks against similar creators. None of it is creator-curated — it's the real feed, measured.</p>
+
+  <h3><span class="tick">4.1</span>TikTok Creator Marketplace → TikTok One <span class="pill mirror">feed mirror</span><span class="pill proof">sponsored split</span></h3>
+  <p>The classic TTCM search card: one large video-still cover, avatar, name, country, topic chips, then Reach + Average Views and an audience strip (US % · Female % · 18–24 %). The profile is the study's benchmark-heavy extreme: Core Metrics = "Average performance of the <b>most recent 30 videos</b>" with a Videos / <b>Sponsored videos</b> toggle and percentile chips ("Top 9% compared to similar creators"), then a Sample Videos section with its own organic/branded toggle and <b>Most recent | Most popular</b> sort tabs. TikTok One's current docs tell brands to "watch their recent organic and sponsored videos" and add a "Collaboration evaluation score." (TTCM shut down as a standalone April 1, 2025; it now lives inside TikTok One.)</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/ttcm-search-cards.png" alt="TTCM search cards"></div>
+      <figcaption><b>The classic TTCM card.</b> Video-still cover + reach/avg-views + one-line audience strip. 11,679 creators, sorted by Average Views.
+      <span class="src">socialsnowball.io TTCM explainer · product screenshot (pre-2025 UI, era-labeled)</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/ttcm-profile-samplevideos.png" alt="TTCM creator profile"></div>
+      <figcaption><b>The profile.</b> Recent-30-videos metrics with percentile benchmarks, Sponsored toggle, "Previously partnered brands" ledger, Sample Videos with Most recent / Most popular tabs.
+      <span class="src">socialsnowball.io TTCM explainer · product screenshot (era-labeled)</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">4.2</span>Instagram / Meta Creator Marketplace <span class="pill mirror">feed mirror</span><span class="pill proof">ads content</span></h3>
+  <p>The search card is the thumbnail-strip pattern at platform scale: avatar, handle, <b>Total followers + Accounts engaged</b> (30-day window), an audience strip, and a <b>row of three content thumbnails</b> — then save / add-to-campaign / Message. The Recommendations tab swaps the strip for one large thumbnail plus a machine-written reason string ("This creator has partnered with 5 brands similar to yours"). Profiles add engaged-audience breakdowns, badges, a creator-authored portfolio, and "previous content, <b>including previous ads content</b>."</p>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/meta-marketplace-search-hires.jpg" alt="Meta creator marketplace search"></div>
+      <figcaption><b>Three thumbnails per card, six cards per screen.</b> Followers + engaged accounts + audience strip + content row — the densest honest card in the study.
+      <span class="src">funnel.io blog · official Meta Business Suite screenshot</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/meta-marketplace-recommendations.jpg" alt="Meta recommendations"></div>
+      <figcaption><b>Reason strings.</b> "Top-ranked matches for your ad campaigns" — each card explains itself: partnered with similar brands / produced branded content / tagged your brand 7 times / used in ads with high engagement.
+      <span class="src">about.fb.com newsroom · official Meta screenshot (2024)</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">4.3</span>YouTube BrandConnect → Creator Partnerships <span class="pill folio">media kit</span><span class="pill proof">paid-promotion row</span></h3>
+  <p>Brand-side search (now in Google Ads) is card view by default — "select a creator thumbnail to view expanded creator insights and sample videos, which include <b>recent and relevant content</b>" — with documented <b>inline playback</b> ("watch them in expanded view") plus a click-out button to YouTube. The creator-side Media Kit is the artifact: 28-day channel stats, demographics, audience &amp; shopping interests, and two auto-framed video rows — <b>"Branded content videos — videos with paid promotion"</b> and "Featured videos" — with per-video view counts. Creators customize the kit; the paid-promotion frame comes from the platform.</p>
+  <figure><div class="shot"><img src="web-shots/youtube-mediakit.png" alt="YouTube BrandConnect media kit"></div>
+    <figcaption><b>The Media Kit.</b> Key channel stats (28d) → demographics → audience interests (60d) → shopping interests → Branded content videos + Featured videos with thumbnails and view counts → contact block. A one-page vetting dossier, exportable as PDF.
+    <span class="src">influencer-hero.com BrandConnect guide · YouTube Studio screenshot</span></figcaption></figure>
+</section>
+
+<!-- ============================================================ -->
+<section id="discovery">
+  <div class="sec-head"><span class="sec-num">§5</span><h2>Discovery &amp; vetting tools — Modash, Upfluence, Aspire, HypeAuditor</h2></div>
+  <p>The tools that index everyone (1k+ followers, no opt-in) answer the preview question three different ways — and none of them plays video inside the tool. Every verified interaction is a click-out to the native platform.</p>
+
+  <h3><span class="tick">5.1</span>Modash — the Popular | Sponsored toggle <span class="pill proof">sponsored split</span></h3>
+  <p>Search rows are metrics-only (avatar, followers, engagements + ER, Save). The content lives in the report's <b>"Content Overview"</b>: a thumbnail grid with two tabs — Popular and Sponsored — where each tile carries date, likes, comments, views (for video), a "$" paid-partnership badge, and the sponsoring brand on hover. The in-product definition box is the cleanest statement of sponsored-detection in the field:</p>
+  <div class="quote">"Sponsored Posts are either — Disclosed by the creator through the <b>Paid Partnership</b> feature. — Or contain some of the hashtags: <b>#ad, #sponsored, #paid</b>."
+    <span class="src">Modash in-product copy (visible in screenshot) · modash.io/blog/check-influencer-sponsored-posts</span></div>
+  <div class="fig-row">
+    <figure><div class="shot"><img src="web-shots/modash-sponsored-grid.png" alt="Modash sponsored content grid"></div>
+      <figcaption><b>Content Overview → Sponsored.</b> Date + ♥ 893 · 💬 65 · ▶ 13.5k overlays per tile; hover reveals the brand (@airtattoo). Clicking opens the live post in a new tab — no in-tool player.
+      <span class="src">modash.io blog · product screenshot</span></figcaption></figure>
+    <figure><div class="shot"><img src="web-shots/modash-search-rows.png" alt="Modash search rows"></div>
+      <figcaption><b>Search rows: no content.</b> Follower range + engagements (ER) + Save. The row qualifies; the report shows the work.
+      <span class="src">modash.io blog · product screenshot (2022-era UI, era-labeled)</span></figcaption></figure>
+  </div>
+
+  <h3><span class="tick">5.2</span>Upfluence — thumbnails in the search row <span class="pill mirror">strip-in-row</span></h3>
+  <p>The only discovery tool that puts content in the row itself: each result = avatar with ✕/✓ triage controls, name + bio, <b>three inline post thumbnails</b> (platform-badged), % Female / % Real, and per-network follower + ER stacks. Keyword search matches "post content from the last 90 days." The side panel expands to up to 9 publications with per-post ER, CPE, and dates. The thumbnails are anchors to the live TikTok/IG post — click-out, not playback.</p>
+  <figure><div class="shot"><img src="web-shots/upfluence-search-rows.png" alt="Upfluence search rows"></div>
+    <figcaption><b>Triage at row level.</b> ✕/✓ under every avatar, three content thumbnails mid-row, per-network stats right — 116 results become a Selected list without a single profile click.
+    <span class="src">help.upfluence.co article 6997455 · frame from official help screen-recording</span></figcaption></figure>
+
+  <h3><span class="tick">5.3</span>Aspire — pure recency <span class="pill mirror">feed mirror</span></h3>
+  <p>AI-search results are a data table (Followers / Country / Gender / Age / Engagement / ER / <b>Hook Rate</b>) with an explicit Instagram click-out icon and no thumbnails. The Creator Overview panel shows a <b>"Recent Posts" 3×3 grid</b> — plain stills, no per-post metrics — beside 30-day engagement/reach, 90-day ER/hook-rate, demographics, and past brand partnerships. No popularity ranking documented anywhere: recency only.</p>
+  <figure><div class="shot"><img src="web-shots/aspire-creator-overview.png" alt="Aspire creator overview"></div>
+    <figcaption><b>The Creator Overview.</b> Identity card + Recent Posts grid left; 30/90-day windows and audience tiles right. First-party data (Meta API) where creators have authorized it.
+    <span class="src">help.aspireiq.com article 12484568 · in-app screenshot</span></figcaption></figure>
+
+  <h3><span class="tick">5.4</span>HypeAuditor — content abstracted away <span class="pill none">charts only</span></h3>
+  <p>The counter-example: the public report renders <b>zero post thumbnails</b> — engagement charts, audience-quality scores, income estimates, and a brand-level "Brand mentions" section (caption-detection, 180-day window) with an ML "Likely Sponsored" classifier (claimed 95% accuracy). You learn how the creator's sponsored posts perform on average without ever seeing one. Rigorous for fraud-checking; useless for "is their content any good?"</p>
+  <figure><div class="shot"><img src="web-shots/hypeauditor-filters.png" alt="HypeAuditor discovery filters"></div>
+    <figcaption><b>Discovery filter bar.</b> Platform tabs + audience filters + "Show 314.6K results." The product's center of gravity is audience math, not content.
+    <span class="src">blog.hypeauditor.com product-updates post · product screenshot</span></figcaption></figure>
+</section>
+
+<!-- ============================================================ -->
+<section id="video">
+  <div class="sec-head"><span class="sec-num">§6</span><h2>The video question: thumbnail → tap → full-size</h2></div>
+  <p>Julia's specific question — do they show full-size videos? — splits the field into four playback tiers:</p>
+  <ul>
+    <li><b>Tier 1 · Plays in place, sound on.</b> Collabstr and Billo play the video inside the tile you clicked — no navigation, no lightbox, no mute (both tested live). Insense documents the same: a Play button "directly in the campaigns dashboard." The grid never scrolls away.</li>
+    <li><b>Tier 2 · Full-screen vertical lightbox.</b> JoinBrands' pitch video opens a dark 9:16 lightbox and autoplays (tested live). YouTube's hub documents "watch them in expanded view" with a click-out button to YouTube in the corner.</li>
+    <li><b>Tier 3 · "Watch/preview" on-surface, player unspecified.</b> TikTok One's docs say to <i>watch</i> recent videos during profile review; Meta's say you can <i>preview</i> content from the list. Both keep you on-surface; neither documents the player.</li>
+    <li><b>Tier 4 · Thumbnail only, click-out.</b> All four discovery tools bounce to the native platform (Modash: "Clicking on any will take you to the live post in a new tab"; Upfluence thumbnails are literal links to tiktok.com; Aspire's stills aren't documented to play at all). Social Cat also lives here for the full feed — the strip links out.</li>
+  </ul>
+  <p>Two structural notes: <b>every video-led surface is 9:16-first</b> (Billo's pitch spec is literally "Aspect ratio: 9:16 … 1080x1920"; Collabstr tiles, JoinBrands lightbox, Billo grids, TTCM covers are all vertical), and <b>nobody hover-autoplays</b> on the vetting surfaces we could verify — sampling is a deliberate tap, not an ambient reel. (Fiverr's gig cards, the adjacent-market analogue, lead with a ▶ video thumbnail per card; we stopped at their bot-wall rather than verify hover behavior.)</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="selection">
+  <div class="sec-head"><span class="sec-num">§7</span><h2>Selection engines: who picks the posts you see</h2></div>
+  <p>Four engines, often stacked on one profile:</p>
+  <ul>
+    <li><b>1 · Recency auto-pull</b> (the default everywhere). Social Cat's card strip; Meta's "recent posts"; TikTok's recent-30-videos metrics and Sample Videos default; Aspire's "most recent posts" — verbatim, the only selection language in their docs; #paid's Feeds module; Billo's proof row ("3 <i>most recent</i> approved"). Fresh, honest, ungameable — and unflattering on a bad week.</li>
+    <li><b>2 · Popularity re-sort</b> (a tab, never the default). TikTok's "Most popular" sample-videos tab; Modash's "Popular" Content Overview tab. Popularity answers "what's their ceiling?"; recency answers "what's their normal?" — the good UIs offer both.</li>
+    <li><b>3 · Creator curation</b> (the pitching surfaces). Collabstr portfolios, JoinBrands portfolio + pitch video, Insense's typed portfolio, Influee samples, Twirl's attach-an-example, YouTube's customizable Media Kit. Highest polish, lowest trust — every platform that relies on it adds a platform-side counterweight (ratings, levels, on-time %).</li>
+    <li><b>4 · Platform-verified deliverables</b> (the trust engine). Billo's 3-most-recent-<i>approved</i> videos; Social Cat's past-collab portfolio; Meta's "previous ads content"; TikTok's Sponsored-videos toggle; YouTube's "Branded content videos — videos with paid promotion"; Modash/HypeAuditor's #ad-detection. The shared insight: <b>how a creator performs in paid work is a separate, better predictor than their organic feed — and brands get shown it separately.</b></li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="matrix">
+  <div class="sec-head"><span class="sec-num">§8</span><h2>The matrix — 17 platforms side by side</h2></div>
+  <div class="matrix-wrap"><table class="matrix">
+    <thead><tr><th>Platform</th><th>Content at list level?</th><th>Profile content module</th><th>Who picks it</th><th>Per-post metrics</th><th>Video playback</th><th>Trust chips on card</th></tr></thead>
+    <tbody>
+      <tr><td>Social Cat<span class="school" style="color:var(--mirror-ink)">feed mirror + proof</span></td><td class="yes">✓ 4-thumb strip + "+N"</td><td>Past Social Cat collabs + reviews</td><td>Platform (recency) + past deliverables</td><td>—</td><td>Click-out to live feed</td><td>ER, followers, reviews, badges</td></tr>
+      <tr><td>Billo<span class="school" style="color:var(--proof-ink)">proof</span></td><td class="yes">✓ full-bleed pitch video</td><td>Pitch + 3 most recent approved videos</td><td>Platform (approved recency) + creator pitch</td><td>—</td><td class="yes">In place, sound on (tested)</td><td>videos · ★ rating · on-time % · tier</td></tr>
+      <tr><td>JoinBrands<span class="school" style="color:var(--folio-ink)">portfolio</span></td><td class="yes">✓ Pitch-video pill on headshot</td><td>Portfolio: uploads, pitch text/video, FAQ</td><td>Creator</td><td>—</td><td class="yes">Vertical lightbox, autoplay (tested)</td><td>Level · ★ + count · jobs completed</td></tr>
+      <tr><td>Collabstr<span class="school" style="color:var(--folio-ink)">portfolio</span></td><td class="no">✗ one cover image + price</td><td>Portfolio grid (9:16, re-hosted)</td><td>Creator</td><td>—</td><td class="yes">In place, sound on (tested)</td><td>★ rating · badges · price · followers (gated)</td></tr>
+      <tr><td>Insense<span class="school" style="color:var(--folio-ink)">portfolio</span></td><td class="yes">✓ 3×3 content mosaic + avg price</td><td>Typed portfolio (testimonial/unboxing/demo)</td><td>Creator (typed by platform)</td><td>—</td><td class="yes">In-dashboard Play button (docs)</td><td>ER · CPE · ratings · badges</td></tr>
+      <tr><td>Trend/soona<span class="school" style="color:var(--proof-ink)">strip-in-row</span></td><td class="yes">✓ 4 ▶ thumbs per applicant row</td><td>Trend portfolio (style, past work)</td><td>Creator + platform</td><td>—</td><td>▶ glyphs in row; player undocumented</td><td>credit cost · worked-before badge · tier</td></tr>
+      <tr><td>Twirl<span class="school" style="color:var(--pitch-ink)">pitch</span></td><td class="no">✗ pitch text row</td><td>Card: examples, past performance</td><td>Creator (+ per-application example)</td><td>—</td><td>Undocumented</td><td>Top Creator badge · demo chips</td></tr>
+      <tr><td>Influee<span class="school" style="color:var(--folio-ink)">portfolio</span></td><td class="yes">✓ portfolio mosaic + price</td><td>Sample uploads</td><td>Creator</td><td>—</td><td>Undocumented</td><td>price proposal · video count</td></tr>
+      <tr><td>#paid<span class="school" style="color:var(--pitch-ink)">pitch</span></td><td class="no">✗ list of names + $-tier</td><td>Feeds module (IG/TT tabs) — bottom of scroll</td><td>Platform (feed) after metrics + pitch</td><td>—</td><td>Undocumented</td><td>projected audience (Creator Cart)</td></tr>
+      <tr><td>minisocial<span class="school" style="color:var(--muted)">managed</span></td><td class="no">✗ no browse UI exists</td><td>—</td><td>Human team</td><td>—</td><td>—</td><td>trust in the matchmaker</td></tr>
+      <tr><td>TikTok (TTCM/One)<span class="school" style="color:var(--mirror-ink)">feed mirror + sponsored</span></td><td class="yes">✓ video-still cover</td><td>Sample Videos: recent/popular × organic/branded</td><td>Platform (recent 30; re-sort popular)</td><td class="yes">✓ percentile benchmarks</td><td>"Watch" on-surface (docs)</td><td>Reach · avg views · audience strip · eval score</td></tr>
+      <tr><td>Instagram/Meta<span class="school" style="color:var(--mirror-ink)">feed mirror + ads</span></td><td class="yes">✓ 3-thumb row per card</td><td>Recent posts + previous ads content + portfolio</td><td>Platform (recency + ML recs)</td><td>30-day engaged/reach windows</td><td>"Preview" on-surface (docs)</td><td>followers · engaged · badges · reason strings</td></tr>
+      <tr><td>YouTube<span class="school" style="color:var(--folio-ink)">media kit + paid row</span></td><td class="yes">✓ card thumbnail</td><td>Media Kit: Branded content + Featured videos</td><td>Creator-customized + platform paid-frame</td><td class="yes">✓ views per video</td><td class="yes">Inline expanded view + click-out (docs)</td><td>28d channel stats · opt-in data badge</td></tr>
+      <tr><td>Modash<span class="school" style="color:var(--proof-ink)">sponsored split</span></td><td class="no">✗ metric rows</td><td>Content Overview: Popular | Sponsored grid</td><td>Platform (popularity / #ad detection)</td><td class="yes">✓ date · likes · comments · views · $ badge</td><td class="no">Click-out (new tab)</td><td>followers · engagements+ER · fake-follower %</td></tr>
+      <tr><td>Upfluence<span class="school" style="color:var(--mirror-ink)">strip-in-row</span></td><td class="yes">✓ 3 thumbs per row</td><td>Side panel: up to 9 posts w/ ER · CPE · date</td><td>Platform (90-day keyword window)</td><td class="yes">✓ per-publication ER/CPE</td><td class="no">Thumb links to live post</td><td>%Female · %Real · per-network ER · suggested price</td></tr>
+      <tr><td>Aspire<span class="school" style="color:var(--mirror-ink)">recency only</span></td><td class="no">✗ data table + IG link</td><td>Recent Posts 3×3 grid</td><td>Platform (recency only)</td><td class="no">✗ plain stills</td><td class="no">Click-out; no player documented</td><td>ER · hook rate · 30/90-day windows</td></tr>
+      <tr><td>HypeAuditor<span class="school" style="color:var(--muted)">charts only</span></td><td class="no">✗ ER per row</td><td class="no">None — brand-level aggregates only</td><td>ML #ad-detection (180-day captions)</td><td>—</td><td>—</td><td>AQS · fake-follower % · income est.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="footnote">"tested" = behavior verified live in-browser Aug 11 2026 · "docs" = platform's own help-center language · "undocumented" = no first-party statement found; treat as unknown, not absent.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="rules">
+  <div class="sec-head"><span class="sec-num">§9</span><h2>Rules of the field</h2></div>
+  <div class="rules">
+    <div class="rule"><div><b>Content at the list level is table stakes — 10 of 17 platforms put it in the row or card.</b>
+      <p>The strip (Social Cat, Meta, Upfluence, Trend), the mosaic (Insense, Influee), or the full-bleed video (Billo, TTCM, JoinBrands). The platforms that skip it are either selling listings (Collabstr's price-forward cards), selling pitches (#paid, Twirl), or selling audience math (discovery tools) — a deliberate positioning choice, not an oversight.</p></div></div>
+    <div class="rule"><div><b>Vertical is the native shape of proof.</b>
+      <p>Everywhere content leads, tiles are 9:16: Billo's pitch spec is literally 1080×1920 ≤30s, Collabstr's portfolio tiles are 180×300, JoinBrands' lightbox is a vertical phone frame, TTCM covers are video stills. A landscape thumbnail on a creator card now reads as off-platform.</p></div></div>
+    <div class="rule"><div><b>Tap-to-play beats lightbox beats click-out — and sound stays on.</b>
+      <p>The marketplaces that own their video files (Collabstr, Billo, Insense) play in place and keep you in the grid. The moment a platform doesn't host the content (every discovery tool, Social Cat's full feed), the brand gets bounced to Instagram — and the platform loses the session.</p></div></div>
+    <div class="rule"><div><b>Recency is the default engine; popularity is always a second tab.</b>
+      <p>Nobody defaults to "best-ever." TikTok's Most popular and Modash's Popular are re-sorts sitting beside recent-first defaults; Aspire documents recency only. The field's implicit position: a creator's <i>typical</i> recent output predicts the collab better than their greatest hits.</p></div></div>
+    <div class="rule"><div><b>Sponsored vs organic is a first-class split wherever data allows it.</b>
+      <p>TikTok's Sponsored-videos toggle, Meta's "previous ads content," YouTube's "videos with paid promotion" row, Modash's Sponsored tab with its #ad/#sponsored/#paid detection box. The question brands actually have — "what does their <i>paid</i> work look like?" — gets its own surface.</p></div></div>
+    <div class="rule"><div><b>Proof-of-work outranks portfolio wherever the platform has history.</b>
+      <p>Billo's 3-most-recent-approved rule is the purest version: the platform picks, recency orders, approval filters. Social Cat shows past on-platform collabs; JoinBrands counts jobs completed; soona badges "worked together before." Creator-curated portfolios survive only where the platform has no delivery history to show instead.</p></div></div>
+    <div class="rule"><div><b>Trust chips quantify reliability, not reach.</b>
+      <p>On-time % (Billo), jobs completed (JoinBrands), accept-within-14-days countdowns (Billo), Responds Fast (Collabstr), tier/level systems (Billo Premium, JoinBrands levels, soona tiers). Follower count is increasingly a filter input, not a card headline.</p></div></div>
+    <div class="rule"><div><b>Benchmarks beat raw numbers at the high end.</b>
+      <p>TikTok wraps every metric in a percentile chip ("Top 9% compared to similar creators"); Meta writes reason strings; YouTube frames audience interests against all of YouTube. Raw ER means nothing to a small brand — comparison does.</p></div></div>
+    <div class="rule"><div><b>Audience data is the paywall; content is the free sample.</b>
+      <p>Collabstr blurs follower counts and demographics behind a free account while portfolio videos play for anyone. YouTube gates "richer non-public data" behind creator opt-in. HypeAuditor's whole product is the gated layer. Content attracts; data converts.</p></div></div>
+    <div class="rule"><div><b>The pitch video is becoming a first-class object — on pitching platforms only.</b>
+      <p>Mandatory at Billo ("the heart of your Billo profile"), a pill on every JoinBrands card, an intro requirement at Twirl. But it exists to answer "who is this stranger who applied?" — platforms that match for the brand (minisocial, and structurally Benable) don't need to ask creators to audition on camera.</p></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="benable">
+  <div class="sec-head"><span class="sec-num">§10</span><h2>What this means for Benable</h2></div>
+  <p>Benable's model is closest to the minisocial pole — Katie matches, the brand approves a presented crew — which means the steal isn't a marketplace, it's <b>evidence inside the reveal</b>. Three concrete moves:</p>
+  <ul>
+    <li><b>Put a thumbnail strip in the crew row.</b> The Trend/soona applications row (4 playable thumbnails + decision on the row) is the exact shape of the "Meet your crew" roster and the creators-table rows: identity left, 3–4 recent-post thumbnails center, status right. Auto-pull recent posts (feed-mirror school) — zero creator effort, always fresh, and it answers "can they make content?" before the brand ever asks.</li>
+    <li><b>When history exists, switch engines: show the last Benable collab post instead.</b> Billo's rule (most recent <i>approved</i> deliverables, platform-picked) is the trust engine Benable grows into: by campaign two, "here's what they made for a brand like you on Benable" beats any feed sample. This is also the natural home for the wrap-roster / "work with them again" moment.</li>
+    <li><b>Explain the match with a reason string, not a stat block.</b> Meta's "partnered with 5 brands similar to yours" and TikTok's percentile chips both solve small-brand metric-blindness. For Benable: "posts skincare 2–3×/week · audience 78% US women · delivered on time for 3 brands." One line under the name, written by the system, in Katie's voice.</li>
+  </ul>
+  <p>On playback: if the strip ships, tap-to-play <b>in place</b> (Collabstr/Billo tier) inside a vertical tile — not a click-out to Instagram mid-approval. And skip the pitch-video ask entirely: that's an applicant-marketplace artifact; Benable creators never applied to anything.</p>
+  <p>Cross-links: feeds the crew-row work in the creators-table study and the casting-reveal "Meet your crew" letter; the reason-string idea extends the done-for-you visibility patterns; the past-collab engine connects to the wrap roster and the "hold one campaign" rollover.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="caveats">
+  <div class="sec-head"><span class="sec-num">§11</span><h2>Provenance &amp; caveats</h2></div>
+  <div class="caveat"><b>How to read the evidence.</b>
+    <ul>
+      <li><b>Live captures</b> (ui-shots/): browsed and screenshotted directly on Aug 11 2026 — Social Cat, Collabstr, JoinBrands, Billo, Insense, TikTok One, Modash marketing. Playback behaviors marked "tested" were exercised in-browser (Collabstr in-place play, Billo in-place play w/ sound, JoinBrands lightbox autoplay).</li>
+      <li><b>Doc-sourced shots</b> (web-shots/): downloaded from help centers, official newsrooms, and product blogs; every file's origin URL is in <span style="font-family:var(--mono)">web-shots/manifest.json</span>. Signed Intercom URLs (JoinBrands, some Billo) were saved before expiry.</li>
+      <li><b>Era labels.</b> TTCM screenshots show the pre-2025 standalone marketplace; TTCM shut down Apr 1 2025 and lives inside TikTok One (current docs quoted alongside). #paid's screens are 2020-era from Influencer Marketing Hub. Modash's search-row shot is 2022-era. Twirl and Influee shots are the vendors' own product renders, not raw app captures.</li>
+      <li><b>UNVERIFIED stays unverified.</b> Player behavior at Trend/Twirl/Influee/#paid, Meta/TikTok's exact in-surface player, how Meta picks the 3 card thumbnails, and Upfluence's row-thumbnail selection are all undocumented — the matrix marks them rather than guessing.</li>
+      <li><b>Bot-walls respected.</b> Fiverr (press-and-hold) and HypeAuditor's live report (Cloudflare) were not bypassed; those dossiers lean on official docs and the public preview page instead.</li>
+    </ul>
+  </div>
+</section>
+
+</div>
